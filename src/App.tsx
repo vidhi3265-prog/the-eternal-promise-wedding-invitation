@@ -9,7 +9,7 @@ import { EventsRsvpChapters } from './components/EventsRsvpChapters';
 import { GatefoldHero } from './components/GatefoldHero';
 import { OrganizerModal } from './components/OrganizerModal';
 import { PetalLightCanvas } from './components/PetalLightCanvas';
-import { DEFAULT_WEDDING_PROFILE, WEDDING_CHAPTERS } from './data/weddingData';
+import { DEFAULT_WEDDING_PROFILE, WEDDING_CHAPTERS } from '../src/data/weddingData';
 import type { WeddingProfileConfig } from './types/wedding';
 
 const TOP_NAV_LINKS = [
@@ -184,9 +184,8 @@ export default function App() {
       }}
     >
       <div
-        className={`wedding-antd-scope relative flex flex-col bg-[#FBF9F5] text-[#1C1917] ${
-          sealBroken ? 'min-h-screen' : 'h-[100dvh] overflow-hidden'
-        }`}
+        className={`wedding-antd-scope relative flex flex-col bg-[#FBF9F5] text-[#1C1917] ${sealBroken ? 'min-h-screen' : 'h-[100dvh] overflow-hidden'
+          }`}
       >
         <PetalLightCanvas
           active={sealBroken}
@@ -217,11 +216,10 @@ export default function App() {
                     key={link.id}
                     type="button"
                     onClick={() => scrollToChapter(link.id)}
-                    className={`cursor-pointer border-b py-1 transition-colors whitespace-nowrap shrink-0 ${
-                      activeChapterIndex === idx + 1
-                        ? 'border-[#B58D3D] text-[#1C1917]'
-                        : 'border-transparent hover:border-[#D6B46C] hover:text-[#1C1917]'
-                    }`}
+                    className={`cursor-pointer border-b py-1 transition-colors whitespace-nowrap shrink-0 ${activeChapterIndex === idx + 1
+                      ? 'border-[#B58D3D] text-[#1C1917]'
+                      : 'border-transparent hover:border-[#D6B46C] hover:text-[#1C1917]'
+                      }`}
                   >
                     {link.label}
                   </button>
@@ -318,11 +316,10 @@ export default function App() {
                 key={chapter.id}
                 type="button"
                 onClick={() => scrollToChapter(chapter.id)}
-                className={`flex cursor-pointer items-center justify-between rounded-md border px-3 py-2.5 text-left text-sm transition-colors ${
-                  activeChapterIndex === chapter.index
-                    ? 'border-[#B58D3D] bg-[#FFFFFF] font-medium text-[#1C1917]'
-                    : 'border-transparent text-[#57534E] hover:border-[#E6DFD1] hover:bg-[#FFFFFF]'
-                }`}
+                className={`flex cursor-pointer items-center justify-between rounded-md border px-3 py-2.5 text-left text-sm transition-colors ${activeChapterIndex === chapter.index
+                  ? 'border-[#B58D3D] bg-[#FFFFFF] font-medium text-[#1C1917]'
+                  : 'border-transparent text-[#57534E] hover:border-[#E6DFD1] hover:bg-[#FFFFFF]'
+                  }`}
               >
                 <span>{chapter.label}</span>
                 <span className="text-xs text-[#8F6B24]">{chapter.shortTitle}</span>
