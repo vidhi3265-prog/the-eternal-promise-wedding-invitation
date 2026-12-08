@@ -9,7 +9,7 @@ import { EventsRsvpChapters } from './components/EventsRsvpChapters';
 import { GatefoldHero } from './components/GatefoldHero';
 import { OrganizerModal } from './components/OrganizerModal';
 import { PetalLightCanvas } from './components/PetalLightCanvas';
-import { DEFAULT_WEDDING_PROFILE, WEDDING_CHAPTERS } from '../src/data/weddingData';
+import { DEFAULT_WEDDING_PROFILE, WEDDING_CHAPTERS } from './data/weddingData';
 import type { WeddingProfileConfig } from './types/wedding';
 
 const TOP_NAV_LINKS = [
