@@ -1,0 +1,6 @@
+{
+  "name": "The Eternal Promise — Wedding Invitation",
+  "description": "An interactive Royal White and Champagne Gold Christian wedding digital invitation for Hannah & Daniel with wax-sealed welcome, ambient piano score, and RSVP portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

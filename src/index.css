@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-ivory: #fbf9f5;
+  --color-alabaster: #f4efe6;
+  --color-pearl: #ffffff;
+  --color-espresso: #1c1917;
+  --color-stone-muted: #57534e;
+  --color-champagne: #b58d3d;
+  --color-champagne-light: #d6b46c;
+  --color-hairline: #e6dfd1;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #fbf9f5;
+    color: #1c1917;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-editorial {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+}
+
+/* Luxury Ivory & Champagne Gold styling harmonizing Ant Design controls */
+.wedding-antd-scope .ant-input,
+.wedding-antd-scope .ant-input-affix-wrapper,
+.wedding-antd-scope .ant-select-selector,
+.wedding-antd-scope .ant-input-password {
+  background-color: #ffffff !important;
+  border-color: #dfd5c3 !important;
+  color: #1c1917 !important;
+  border-radius: 6px !important;
+}
+
+.wedding-antd-scope .ant-input:hover,
+.wedding-antd-scope .ant-input-affix-wrapper:hover,
+.wedding-antd-scope .ant-select-selector:hover {
+  border-color: #b58d3d !important;
+}
+
+.wedding-antd-scope .ant-input:focus,
+.wedding-antd-scope .ant-input-focused,
+.wedding-antd-scope .ant-input-affix-wrapper-focused,
+.wedding-antd-scope .ant-select-focused .ant-select-selector {
+  border-color: #b58d3d !important;
+  box-shadow: 0 0 0 2px rgba(181, 141, 61, 0.14) !important;
+}
+
+.wedding-antd-scope .ant-form-item-label > label {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #44403c;
+  letter-spacing: 0.01em;
+}
+
+.wedding-antd-scope .ant-btn-primary {
+  background-color: #1c1917;
+  border-color: #1c1917;
+  color: #fbf9f5;
+  box-shadow: none;
+}
+
+.wedding-antd-scope .ant-btn-primary:hover:not(:disabled) {
+  background-color: #9e782f !important;
+  border-color: #9e782f !important;
+  color: #ffffff !important;
+}
+
+.wedding-antd-scope .ant-radio-checked .ant-radio-inner,
+.wedding-antd-scope .ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #b58d3d !important;
+  border-color: #b58d3d !important;
+}
+
+.wedding-antd-scope .ant-modal-content,
+.wedding-antd-scope .ant-drawer-content {
+  background-color: #fbf9f5 !important;
+  color: #1c1917 !important;
+}
+
+.wedding-antd-scope .ant-modal-header,
+.wedding-antd-scope .ant-drawer-header {
+  background-color: #fbf9f5 !important;
+  border-bottom: 1px solid #e6dfd1 !important;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes goldShimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes waxSealHalo {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.38;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.72;
+  }
+}
+
+.gold-shimmer-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-shimmer-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(226, 194, 117, 0.18),
+    rgba(255, 248, 224, 0.28),
+    transparent
+  );
+  animation: goldShimmerSweep 6.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.wax-seal-halo {
+  animation: waxSealHalo 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-shimmer-card::after,
+  .wax-seal-halo {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
