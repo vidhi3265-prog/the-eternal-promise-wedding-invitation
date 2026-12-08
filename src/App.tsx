@@ -1,14 +1,18 @@
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, ConfigProvider, Drawer } from 'antd';
 import { Menu, ShieldCheck } from 'lucide-react';
 import { motion, useScroll, useSpring } from 'motion/react';
+
 import { weddingAudio } from './audio/weddingAudioEngine';
 import { AudioControlBar } from './components/AudioControlBar';
 import { CoupleStoryChapters } from './components/CoupleStoryChapters';
 import { EventsRsvpChapters } from './components/EventsRsvpChapters';
 import { GatefoldHero } from './components/GatefoldHero';
+import { HeavenlyIntro } from './components/HeavenlyIntro';
 import { OrganizerModal } from './components/OrganizerModal';
 import { PetalLightCanvas } from './components/PetalLightCanvas';
+
 import { DEFAULT_WEDDING_PROFILE, WEDDING_CHAPTERS } from './data/weddingData';
 import type { WeddingProfileConfig } from './types/wedding';
 
@@ -21,8 +25,13 @@ const TOP_NAV_LINKS = [
 ];
 
 export default function App() {
-  const [profile, setProfile] = useState<WeddingProfileConfig>(DEFAULT_WEDDING_PROFILE);
+  const [profile, setProfile] = useState<WeddingProfileConfig>(
+    DEFAULT_WEDDING_PROFILE
+  );
+
   const [sealBroken, setSealBroken] = useState(false);
+  const [introComplete, setIntroComplete] = useState(false);
+
   const [fireworkBurstKey, setFireworkBurstKey] = useState(0);
   const [activeChapterIndex, setActiveChapterIndex] = useState(0);
 
@@ -35,6 +44,7 @@ export default function App() {
   const [volume, setVolume] = useState(0.45);
 
   const { scrollYProgress } = useScroll();
+
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 160,
     damping: 28,
@@ -43,26 +53,36 @@ export default function App() {
 
   const guestName = useMemo(() => {
     if (typeof window === 'undefined') return null;
+
     const params = new URLSearchParams(window.location.search);
     const raw = params.get('guest');
+
     if (!raw) return null;
+
     const trimmed = raw.trim();
+
     return trimmed.length > 0 ? trimmed.slice(0, 80) : null;
   }, []);
 
   // Load saved couple/venue customizations from server if configured
   useEffect(() => {
     let mounted = true;
+
     fetch('/api/wedding')
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { settings?: Partial<WeddingProfileConfig> | null } | null) => {
-        if (mounted && data?.settings) {
-          setProfile((prev) => ({ ...prev, ...data.settings }));
+      .then(
+        (data: {
+          settings?: Partial<WeddingProfileConfig> | null;
+        } | null) => {
+          if (mounted && data?.settings) {
+            setProfile((prev) => ({ ...prev, ...data.settings }));
+          }
         }
-      })
+      )
       .catch(() => {
         // Fallback to default couple profile silently
       });
+
     return () => {
       mounted = false;
     };
@@ -71,12 +91,14 @@ export default function App() {
   // Lock body scrolling strictly until the red wax seal is clicked
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
+
     if (!sealBroken) {
       document.body.style.overflow = 'hidden';
       window.scrollTo(0, 0);
     } else {
       document.body.style.overflow = '';
     }
+
     return () => {
       document.body.style.overflow = previousOverflow;
     };
@@ -85,21 +107,33 @@ export default function App() {
   // Observe scrolled chapters once unsealed to sync top nav highlight and acoustic worship mood
   useEffect(() => {
     if (!sealBroken) return;
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter-index]'));
+
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-chapter-index]')
+    );
+
     if (sections.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         let bestEntry: IntersectionObserverEntry | null = null;
+
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            if (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio) {
+            if (
+              !bestEntry ||
+              entry.intersectionRatio > bestEntry.intersectionRatio
+            ) {
               bestEntry = entry;
             }
           }
         }
+
         if (bestEntry) {
-          const idx = Number(bestEntry.target.getAttribute('data-chapter-index'));
+          const idx = Number(
+            bestEntry.target.getAttribute('data-chapter-index')
+          );
+
           if (Number.isInteger(idx)) {
             setActiveChapterIndex(idx);
             weddingAudio.setSlide(idx);
@@ -109,31 +143,40 @@ export default function App() {
       {
         rootMargin: '-25% 0px -45% 0px',
         threshold: [0.1, 0.35, 0.65],
-      },
+      }
     );
 
     sections.forEach((sec) => observer.observe(sec));
+
     return () => observer.disconnect();
   }, [sealBroken]);
 
   const scrollToChapter = useCallback((sectionId: string) => {
     setMobileMenuOpen(false);
+
     const el = document.getElementById(sectionId);
+
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
     }
   }, []);
 
   const handleBreakSeal = useCallback(() => {
     setSealBroken(true);
     setFireworkBurstKey((prev) => prev + 1);
+
     weddingAudio.startFromInteraction(0);
     weddingAudio.playSealBreak();
+
     setAudioInitialized(true);
   }, []);
 
   const handleReplayCelebration = useCallback(() => {
     setFireworkBurstKey((prev) => prev + 1);
+
     if (audioInitialized) {
       weddingAudio.playConfirmChime();
     }
@@ -143,17 +186,22 @@ export default function App() {
     if (!audioInitialized) {
       weddingAudio.startFromInteraction(activeChapterIndex);
       weddingAudio.setMuted(false);
+
       setAudioInitialized(true);
       setMuted(false);
+
       return;
     }
+
     const nextMuted = !muted;
+
     weddingAudio.setMuted(nextMuted);
     setMuted(nextMuted);
   }, [audioInitialized, muted, activeChapterIndex]);
 
   const handleToggleSfx = useCallback(() => {
     const next = !sfxEnabled;
+
     weddingAudio.setSfxEnabled(next);
     setSfxEnabled(next);
   }, [sfxEnabled]);
@@ -162,12 +210,13 @@ export default function App() {
     (nextVol: number) => {
       setVolume(nextVol);
       weddingAudio.setVolume(nextVol);
+
       if (nextVol > 0 && muted) {
         weddingAudio.setMuted(false);
         setMuted(false);
       }
     },
-    [muted],
+    [muted]
   );
 
   return (
@@ -178,7 +227,8 @@ export default function App() {
           colorBgBase: '#FBF9F5',
           colorTextBase: '#1C1917',
           colorBorder: '#DFD5C3',
-          fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+          fontFamily:
+            "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
           borderRadius: 6,
         },
       }}
@@ -204,7 +254,9 @@ export default function App() {
             <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
               <button
                 type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onClick={() =>
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }
                 className="cursor-pointer font-editorial text-xl font-medium tracking-tight text-[#1C1917] whitespace-nowrap shrink-0 hover:text-[#8F6B24] focus-visible:outline-2 focus-visible:outline-[#B58D3D]"
               >
                 The Eternal Promise
@@ -217,8 +269,8 @@ export default function App() {
                     type="button"
                     onClick={() => scrollToChapter(link.id)}
                     className={`cursor-pointer border-b py-1 transition-colors whitespace-nowrap shrink-0 ${activeChapterIndex === idx + 1
-                      ? 'border-[#B58D3D] text-[#1C1917]'
-                      : 'border-transparent hover:border-[#D6B46C] hover:text-[#1C1917]'
+                        ? 'border-[#B58D3D] text-[#1C1917]'
+                        : 'border-transparent hover:border-[#D6B46C] hover:text-[#1C1917]'
                       }`}
                   >
                     {link.label}
@@ -234,6 +286,7 @@ export default function App() {
                 >
                   RSVP Now
                 </Button>
+
                 <Button
                   onClick={() => setMobileMenuOpen(true)}
                   aria-label="Open invitation chapters"
@@ -245,7 +298,10 @@ export default function App() {
             </div>
 
             <motion.div
-              style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
+              style={{
+                scaleX: smoothProgress,
+                transformOrigin: '0% 50%',
+              }}
               aria-hidden="true"
               className="h-[2px] w-full bg-[#B58D3D]"
             />
@@ -291,7 +347,9 @@ export default function App() {
             muted={muted}
             sfxEnabled={sfxEnabled}
             volume={volume}
-            onScrollTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onScrollTop={() =>
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }
             onToggleAudio={handleToggleAudio}
             onToggleSfx={handleToggleSfx}
             onVolumeChange={handleVolumeChange}
@@ -317,12 +375,14 @@ export default function App() {
                 type="button"
                 onClick={() => scrollToChapter(chapter.id)}
                 className={`flex cursor-pointer items-center justify-between rounded-md border px-3 py-2.5 text-left text-sm transition-colors ${activeChapterIndex === chapter.index
-                  ? 'border-[#B58D3D] bg-[#FFFFFF] font-medium text-[#1C1917]'
-                  : 'border-transparent text-[#57534E] hover:border-[#E6DFD1] hover:bg-[#FFFFFF]'
+                    ? 'border-[#B58D3D] bg-[#FFFFFF] font-medium text-[#1C1917]'
+                    : 'border-transparent text-[#57534E] hover:border-[#E6DFD1] hover:bg-[#FFFFFF]'
                   }`}
               >
                 <span>{chapter.label}</span>
-                <span className="text-xs text-[#8F6B24]">{chapter.shortTitle}</span>
+                <span className="text-xs text-[#8F6B24]">
+                  {chapter.shortTitle}
+                </span>
               </button>
             ))}
 
@@ -347,6 +407,13 @@ export default function App() {
           onProfileUpdated={setProfile}
           onClose={() => setOrganizerOpen(false)}
         />
+
+        {/* Heavenly Jesus Intro appears before the wedding invitation */}
+        {!introComplete && (
+          <HeavenlyIntro
+            onComplete={() => setIntroComplete(true)}
+          />
+        )}
       </div>
     </ConfigProvider>
   );
